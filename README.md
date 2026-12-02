@@ -43,5 +43,6 @@ Codex 和 Antigravity 都能協助寫程式，但當兩套工具一起處理同�
 - [GitHub → 本地 Codex 接單工具](github_handoff/README_GITHUB_HANDOFF_20260929.md)：Issue 讀取、核准與本機執行。
 - [架構設計](docs/ARCHITECTURE.md)：角色分工、邊界與協作方式。
 - [本機操作手冊](GitHub本地Codex自動交接_使用手冊_20260929.md)：從 Issue 到工作結果的流程。
+- [Technical Map](docs/TECHNICAL_MAP_20261203.md)：技術堆疊、規劃流程、驗證證據與公開邊界。
 
 MIT License。
