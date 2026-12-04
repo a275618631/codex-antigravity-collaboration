@@ -43,5 +43,7 @@ Codex 和 Antigravity 都能協助寫程式，但當兩套工具一起處理同�
 - [GitHub → 本地 Codex 接單工具](github_handoff/README_GITHUB_HANDOFF_20260929.md)：Issue 讀取、核准與本機執行。
 - [架構設計](docs/ARCHITECTURE.md)：角色分工、邊界與協作方式。
 - [本機操作手冊](GitHub本地Codex自動交接_使用手冊_20260929.md)：從 Issue 到工作結果的流程。
+- [跨電腦設定與災難復原](docs/CROSS_MACHINE_SETUP.md)：Canonical 基準、跨平台預檢與一鍵套用指令。
+- [Windows 一鍵套用腳本](scripts/apply_all.ps1) · [macOS / Linux 一鍵套用腳本](scripts/apply_all.sh)：可從文件入口直接開啟腳本。
 
 MIT License。
