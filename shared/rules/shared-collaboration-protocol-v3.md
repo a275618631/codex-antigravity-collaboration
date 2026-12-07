@@ -26,7 +26,7 @@
 
 - **執行期能力與調度指南**：請參閱 `references/runtime-routing.md`。
 - **跨平台任務與結果封包規格**：請參閱 `references/cross-runtime-packets.md`。
-- **瀏覽器低用量預設原則**：請參閱 `references/neo-low-token-mode.md`。
+- **瀏覽器低用量預設原則**：合法 API／結構化資料先取欄位；免登入公開網頁與 localhost 優先 Playwright CLI Headless；需登入或既有登入狀態使用 BrowserOS neo。詳細路由及安全斷路請參閱 `references/neo-low-token-mode.md`。
 
 ## 3. 回應媒介選擇
 
@@ -58,7 +58,7 @@ For Codex-specific loading conditions, see the Codex adapter's `AGENTS.md`. For 
    - **`SOURCE_BLOCKED`（斷路）**：HTTP `401`／`403`／`429` 或反爬／登入驗證牆一律回傳 `status: "SOURCE_BLOCKED"`，立即停止該來源，**嚴禁升級 L3 瀏覽器繞過**。
    - **`NEED_BROWSER`（受控升級 L3）**：僅在合法公開頁屬空殼 SPA 或動態分頁缺失時回傳 `status: "NEED_BROWSER"`，才允許升級至 L3：
      - **Codex**：`playwright-cli --raw`（**(c) 必須搭配指定 DOM 區域或欄位擷取**，如 `snapshot <selector> --depth 4`、`find` 或 `eval` 指定節點，避免整份快照進主模型；`auth-state*.json` 與 `.playwright-cli/` 嚴禁入庫或讀取輸出）。
-     - **Antigravity**：委派 `/browser` Flash Subagent（或依授權於終端呼叫 `playwright-cli --raw` 並限定區域擷取）。
+     - **Antigravity**：優先依授權於終端呼叫 `playwright-cli --raw`（Headless，限定區域擷取）；不可用時才依專案規則及授權委派 `/browser` Flash Subagent，不繞過安全斷路。
 3. **證據與上下文紀律**：
    - **(b) `JobPosting` JSON-LD、HTTP 200、hash 未變或快取命中，皆不可單獨當作 Live 或 Exact Apply 驗證證據。**
    - 長批篩選每完成一個段落，檢查上下文用量；在 Antigravity 善用 `/compact` 釋放視窗。
