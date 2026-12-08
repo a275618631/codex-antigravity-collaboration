@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/*.pem)",
+      "Read(**/*_rsa)",
+      "Read(**/*_ed25519)",
+      "Read(**/id_rsa*)",
+      "Read(**/.ssh/**)",
+      "Read(**/*token*)",
+      "Read(**/*secret*)",
+      "Read(**/*.key)",
+      "Read(**/credentials*)",
+      "Read(**/.aws/**)",
+      "Read(**/.netrc)"
+    ]
+  }
+}
