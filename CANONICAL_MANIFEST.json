@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "format_version": "3.4.0",
-  "generated_at": "2026-12-07T14:48:00+08:00",
-  "description": "Authoritative Single Canonical Registry for Codex, Antigravity, and Shared .agents configuration.",
+  "generated_at": "2026-12-08T00:00:00+08:00",
+  "description": "Authoritative Single Canonical Registry for Codex, Antigravity, Claude Code, and Shared .agents configuration.",
   "canonical_repository": "a275618631/codex-antigravity-collaboration",
   "artifacts": [
     {
@@ -291,6 +291,42 @@
       "scope": "global",
       "source_of_truth": "canonical_repo",
       "restore_target": ".codex/rules/default.rules",
+      "required": true
+    },
+    {
+      "artifact": "claude-code-adapter",
+      "canonical_repo": "a275618631/codex-antigravity-collaboration",
+      "canonical_path": "claude-code/CLAUDE.md",
+      "version": "2.0.0",
+      "sha256": "29649461d1d65f9ed1871fc60e1e08ddf8697421c8ba748f9b425eae4612a70a",
+      "runtime": "claude-code",
+      "scope": "global",
+      "source_of_truth": "canonical_repo",
+      "restore_target": "~/.claude/CLAUDE.md",
+      "required": true
+    },
+    {
+      "artifact": "claude-code-settings-deny-rules",
+      "canonical_repo": "a275618631/codex-antigravity-collaboration",
+      "canonical_path": "claude-code/settings.deny-rules.json",
+      "version": "1.0.0",
+      "sha256": "0ff8576731ed173802b7114b14804ede69cbfcc2c848becc151bef063a5c1250",
+      "runtime": "claude-code",
+      "scope": "global",
+      "source_of_truth": "canonical_repo",
+      "restore_target": "~/.claude/settings.json permissions.deny (reference snippet)",
+      "required": true
+    },
+    {
+      "artifact": "skill:claude-code-neo-low-token-mode",
+      "canonical_repo": "a275618631/codex-antigravity-collaboration",
+      "canonical_path": "claude-code/skills/neo-low-token-mode/SKILL.md",
+      "version": "1.0.0",
+      "sha256": "ecb7bc46d5fa136559d85dce218f3d0d4d25c190852825b4c426410a9558eeeb",
+      "runtime": "claude-code",
+      "scope": "global",
+      "source_of_truth": "canonical_repo",
+      "restore_target": "~/.claude/skills/neo-low-token-mode/SKILL.md",
       "required": true
     }
   ]
