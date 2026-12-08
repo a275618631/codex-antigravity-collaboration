@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "format_version": "3.4.0",
-  "generated_at": "2026-12-08T00:00:00+08:00",
+  "generated_at": "2026-12-08T10:51:34+08:00",
   "description": "Authoritative Single Canonical Registry for Codex, Antigravity, Claude Code, and Shared .agents configuration.",
   "canonical_repository": "a275618631/codex-antigravity-collaboration",
   "artifacts": [
