@@ -3,7 +3,10 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$skillRoot = Join-Path $repoRoot 'shared/skills/GLOBAL_CORE'
+$skillRoots = @(
+    (Join-Path $repoRoot 'shared/skills/GLOBAL_CORE'),
+    (Join-Path $repoRoot 'claude-code/skills')
+) | Where-Object { Test-Path -LiteralPath $_ -PathType Container }
 $manifestPath = Join-Path $repoRoot 'CANONICAL_MANIFEST.json'
 $errors = [System.Collections.Generic.List[string]]::new()
 
@@ -19,7 +22,7 @@ function Get-NormalizedSha256([string] $Path) {
     }
 }
 
-$skills = Get-ChildItem -LiteralPath $skillRoot -Filter 'SKILL.md' -Recurse
+$skills = @($skillRoots | ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter 'SKILL.md' -Recurse })
 $names = @{}
 foreach ($skill in $skills) {
     $content = [IO.File]::ReadAllText($skill.FullName)
