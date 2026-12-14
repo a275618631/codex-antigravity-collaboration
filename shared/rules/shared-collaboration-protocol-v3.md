@@ -6,7 +6,7 @@
 
 ### 10 大核心不變量
 1. **原生能力優先 (Native Capabilities First)**：各 Runtime 優先使用本機原生 Subagents、Worktrees、Skills、Permissions 與排程機制，不額外建立非必要的調度層或 Broker。
-2. **共享核心，薄適配層 (Shared Core, Thin Adapters)**：共用核心 Rules 與 13 項 Global Core Skills，各平台僅維護薄適配層 (Thin Adapters)。
+2. **共享核心，薄適配層 (Shared Core, Thin Adapters)**：共用核心 Rules 與 Global Core／平台專屬 Skills（以 `CANONICAL_MANIFEST.json` 為準），各平台僅維護薄適配層 (Thin Adapters)。
 3. **有限委派與防遞迴 (Bounded Delegation / One-Hop)**：跨平台委派嚴格限制為最多一跳 (1-Hop)，杜絕遞迴調用風暴（例如：A ➔ B 合規；A ➔ B ➔ A 嚴禁）。
 4. **單一寫入者 (One Active Writer Per Write-Set)**：支援多方唯讀分析與審查，但同一目標檔案集 (write-set) 同一時間僅允許單一 active writer 進行修改。
 5. **嚴格安全與無 Secret 傳遞 (No Secret Transfer)**：禁止在 Prompt、封包、日誌或程式碼中傳遞任何 API Key、Token、Password、Cookie、OAuth Secret、SSH Key 或 `.env`。
@@ -32,12 +32,13 @@
 
 只有在視覺化能實質改善理解時才使用圖表、流程圖或其他視覺形式；簡單回答不加圖。
 
-### 跨帳號派工與資料邊界（v1.1）
+### 跨帳號派工與資料邊界（v1.2）
 
-- 公司資訊僅在使用者及組織授權範圍內流向個人端；私人行程、求職與財務不得進入公司帳號或共用交接區。公司端 Agent 存取公司資料與獲授權交接區以外的資源，須事先取得明確授權；提示文字不等於實際權限隔離。
-- 工單與更新至少記錄任務 ID、階段、執行來源與必要成果連結；開發任務需標明 project_id、target_repo、target_drive，成果回寫目標專案。不得在共用交接中放入憑證或私人敏感資訊。
-- Git 領單先同步預設分支，移動 OPEN 至 CLAIMED 並記錄來源與時間，正常推送成功後才開始執行。推送失敗或結果不明時停止並核對遠端；失敗原因不可直接假定為他人領單。Drive 移動本身不是原子鎖；未建立共同鎖前不可跨載體並行領取同一任務。
-- 逾 48 小時未更新的 CLAIMED 應提醒人工檢查，DONE 滿 7 日可依既定歸檔規則處理；自動化或權限未經實測時不得宣稱已啟用。完成前須依實際成果與驗收證據判定，不以計畫或單一裝置操作代替跨裝置驗證。
+- **單向防火牆**：公司資訊僅在使用者及組織授權範圍內流向個人端；私人行程、求職與財務不得進入公司帳號、公司端環境或共用交接區（個人求職等專用規則僅於個人端載入，不置於共用核心）。
+- **環境與存取限制**：環境未知（無法判定公司／個人、Win／Mac）時，**先詢問使用者確認再動作**。公司端 Agent（含 Muse）存取公司資料與獲授權交接區（`01_跨帳號協作與Agent交接`）以外的資源須事先取得明確授權，**公司端嚴禁存取 `a275618631` 個人 Drive 與個人 Mail**；提示文字不等於實際權限隔離。
+- **SSOT 與工單摘要**：`agent-dispatch-hub` (Git) 為工程工單唯一派工鎖與狀態機 SSOT（無 `tasks/index.json`）；共用 Drive 僅於 **OPEN / 中途交接 Checkpoint / BLOCKED / DONE** 回寫 3 行摘要。工單與更新至少記錄任務 ID、階段、執行來源（統一尾端署名 `[來源：工具(帳號或環境)]`）與必要成果連結；開發任務需標明 `project_id`、`target_repo`、`target_drive`，成果回寫目標專案。不得在共用交接中放入憑證或私人敏感資訊。
+- **領單鎖與生命週期**：Git 領單先同步預設分支，透過 `tools/ticket.py` 移動 `open` 至 `claimed` 並記錄來源與時間，正常推送成功後才開始執行。推送失敗或結果不明時停止並核對遠端；失敗原因不可直接假定為他人領單。Drive 移動本身不是原子鎖；未建立共同鎖前不可跨載體並行領取同一任務。
+- **逾時、歸檔與驗收**：逾 48 小時未更新的 `CLAIMED` 應提醒人工檢查；`DONE` 滿 7 日可移入 `tasks/archive/`（Git）與 `90_歷史歸檔/`（Drive）。自動化或權限未經實測時不得宣稱已啟用；完成前須依實際成果與驗收證據判定，不以計畫或單一裝置操作代替跨裝置驗證。
 ## 4. Project Status & SSOT Resolution
 
 When a user asks for project status or next steps, or an Agent resumes project work:
@@ -52,20 +53,3 @@ When a user asks for project status or next steps, or an Agent resumes project w
 8. When sharing project status with an external AI, provide only authorized information and traceable source links; include access limitations and unverified claims.
 
 For Codex-specific loading conditions, see the Codex adapter's `AGENTS.md`. For Drive identity, scope, and date governance, apply V3.6 Stable and the existing Project Local Policy / Canonical Override module (95).
-
-## 5. 求職篩選與網頁擷取 3 層省 Token 升級規則 (Job Screening Low-Token Escalation)
-
-適用範圍：本地 **Codex CLI / App** 與 **Antigravity CLI / App** 進行求職職缺篩選、企業徵才頁與技術背景查詢時，一律嚴守以下順序（禁止安裝或掛載大型瀏覽器 MCP／付費爬蟲外掛；維持零正式 05/09 與 schema2 變動）：
-
-1. **L1 / L2 起手路徑**：
-   - **(a) 未知網址先走 L2 原生搜尋定位，已知網址再進 L1**。
-   - **L1（0-Token 前置擷取）**：執行共用腳本 `python "$HOME/.agents/tools/job_fetch_lite.py" <URL>`（Windows 沙盒若 `PATH` 缺 `python`，改用 `C:\Users\Y6T2\AppData\Local\Programs\Python\Python312\python.exe`；Antigravity 亦可搭配原生 `read_url_content`）。採 **Asia/Taipei 同日日曆日**本地 SQLite 快取（輸出必含 `observed_at` 與 `cache_hit`，僅供腳本內部使用），優先抽 `<script type="application/ld+json">` 的 `JobPosting`，次選 `trafilatura` 潔淨正文（上限放寬至 `6000`–`8000` 字元，預設 `7000`，保留職務內容、技術責任、必備／加分條件與出差輪班資訊）。**同日未變更職缺依賴本地快取不重讀。**
-   - **L2（原生搜尋）**：用於定位未知網址及補充公司背景、技術棧或最新招募資訊（Codex 預設 `[tools.web_search] context_size = "low"`，單次即時搜尋使用 `codex --search`；Antigravity 使用 `search_web`）。
-2. **狀態分流與斷路**：
-   - **`SOURCE_BLOCKED`（斷路）**：HTTP `401`／`403`／`429` 或反爬／登入驗證牆一律回傳 `status: "SOURCE_BLOCKED"`，立即停止該來源，**嚴禁升級 L3 瀏覽器繞過**。
-   - **`NEED_BROWSER`（受控升級 L3）**：僅在合法公開頁屬空殼 SPA 或動態分頁缺失時回傳 `status: "NEED_BROWSER"`，才允許升級至 L3：
-     - **Codex**：`playwright-cli --raw`（**(c) 必須搭配指定 DOM 區域或欄位擷取**，如 `snapshot <selector> --depth 4`、`find` 或 `eval` 指定節點，避免整份快照進主模型；`auth-state*.json` 與 `.playwright-cli/` 嚴禁入庫或讀取輸出）。
-     - **Antigravity**：優先依授權於終端呼叫 `playwright-cli --raw`（Headless，限定區域擷取）；不可用時才依專案規則及授權委派 `/browser` Flash Subagent，不繞過安全斷路。
-3. **證據與上下文紀律**：
-   - **(b) `JobPosting` JSON-LD、HTTP 200、hash 未變或快取命中，皆不可單獨當作 Live 或 Exact Apply 驗證證據。**
-   - 長批篩選每完成一個段落，檢查上下文用量；在 Antigravity 善用 `/compact` 釋放視窗。

@@ -2,18 +2,20 @@
 set -u
 
 usage() {
-  printf '%s\n' 'Usage: apply_all.sh [--repo-root PATH] [--plan-only] [--direct-network]'
+  printf '%s\n' 'Usage: apply_all.sh [--repo-root PATH] [--plan-only] [--direct-network] [--skip-personal]'
 }
 
 HOME_DIR=${HOME:?HOME must be set}
 REPO_ROOT="$HOME_DIR/.ai-agent-canonical"
 PLAN_ONLY=0
 DIRECT_NETWORK=0
+SKIP_PERSONAL=0
 while (($#)); do
   case "$1" in
     --repo-root) (($# >= 2)) || { usage; exit 2; }; REPO_ROOT=$2; shift 2 ;;
     --plan-only) PLAN_ONLY=1; shift ;;
     --direct-network) DIRECT_NETWORK=1; shift ;;
+    --skip-personal) SKIP_PERSONAL=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage; exit 2 ;;
   esac
@@ -92,7 +94,7 @@ if ((repo_failed)); then
   exit 1
 fi
 
-python3 - "$HOME_DIR" "$REPO_ROOT" "$PLAN_ONLY" <<'PY'
+python3 - "$HOME_DIR" "$REPO_ROOT" "$PLAN_ONLY" "$SKIP_PERSONAL" <<'PY'
 import hashlib
 import json
 import os
@@ -100,7 +102,7 @@ import shutil
 import sys
 from datetime import datetime
 
-home, repo_root, plan_only = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
+home, repo_root, plan_only, skip_personal = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4] == "1"
 names = {
     "a275618631/codex-antigravity-collaboration": "codex-antigravity-collaboration",
     "a275618631/codex-settings-sync": "codex-settings-sync",
@@ -156,13 +158,23 @@ try:
         repo = a.get("canonical_repo", "")
         if repo not in names:
             continue
+        if skip_personal and a.get("scope") == "personal":
+            continue
+        if a.get("restore_mode") == "manual_reference":
+            skipped += 1
+            continue
         src, dst, digest, ident = a.get("canonical_path", ""), a.get("restore_target", ""), a.get("sha256", ""), a.get("artifact", "artifact")
+        if dst.startswith("~/"):
+            dst = dst[2:]
         add(repo, src, dst, digest, ident)
+        for extra in a.get("additional_restore_targets") or []:
+            extra_dst = extra[2:] if extra.startswith("~/") else extra
+            add(repo, src, extra_dst, digest, ident)
         if src.startswith("shared/skills/GLOBAL_CORE/"):
             rel = src[len("shared/skills/GLOBAL_CORE/"):]
             add(repo, src, ".codex/skills/" + rel, digest, ident)
             add(repo, src, ".gemini/config/skills/" + rel, digest, ident)
-        if ident == "antigravity-gemini-adapter":
+        if ident == "antigravity-gemini-adapter" and not a.get("additional_restore_targets"):
             add(repo, src, ".gemini/GEMINI.md", digest, ident)
     for a in private.get("artifacts", []):
         repo = a.get("canonical_repo", "")

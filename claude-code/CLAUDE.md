@@ -33,9 +33,7 @@ Claude Code CLI = 程式碼執行層（本機 bash、git、檔案操作、MCP）
 
 ## Project SSOT 解析順序
 
-`PROJECT_REGISTRY.json → 專案資訊.txt → 目前進度N.txt`
-衝突時以最新 git commit timestamp 或檔案 mtime 為準。
-Portfolio 本機副本：`G:\我的雲端硬碟\CODEX\00_Project_Portfolio_記憶索引_v2\PROJECT_PORTFOLIO_CURRENT.md`
+依 `shared-collaboration-protocol-v3.md` §4 執行：先核對 `git remote`、`PROJECT.yaml`（`project_id`）、Drive Folder ID 與 Project Local Policy，不單憑檔名推斷專案身分。衝突時以實際 Git／PR／交付證據及最新提交時間為準；無法確認標示 `UNVERIFIED`。
 
 ## Gotchas
 

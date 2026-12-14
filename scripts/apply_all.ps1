@@ -2,7 +2,8 @@
 param(
     [string]$RepoRoot = (Join-Path $HOME '.ai-agent-canonical'),
     [switch]$PlanOnly,
-    [switch]$DirectNetwork
+    [switch]$DirectNetwork,
+    [switch]$SkipPersonal
 )
 
 $ErrorActionPreference = 'Stop'
@@ -97,18 +98,26 @@ $protectedSkipped = 0
 try {
     foreach ($artifact in $manifest.artifacts) {
         if (-not $repoLookup.ContainsKey([string]$artifact.canonical_repo)) { continue }
+        if ($SkipPersonal -and [string]$artifact.scope -eq 'personal') { continue }
+        if ([string]$artifact.restore_mode -eq 'manual_reference') { $protectedSkipped++; continue }
         $repoName = $repoLookup[[string]$artifact.canonical_repo]
         $source = [string]$artifact.canonical_path
-        $primary = [string]$artifact.restore_target
+        $primary = ([string]$artifact.restore_target) -replace '^~/', ''
         if ((Test-ProtectedPath $source) -or (Test-ProtectedPath $primary)) { $protectedSkipped++; continue }
         $artifactId = [string]$artifact.artifact
         Add-PlanTarget $plan $repoName $source $primary ([string]$artifact.sha256) $artifactId
+        foreach ($extra in @($artifact.additional_restore_targets)) {
+            $extraPath = ([string]$extra) -replace '^~/', ''
+            if ($extraPath -and -not (Test-ProtectedPath $extraPath)) {
+                Add-PlanTarget $plan $repoName $source $extraPath ([string]$artifact.sha256) $artifactId
+            }
+        }
         if ($source.StartsWith('shared/skills/GLOBAL_CORE/')) {
             $relative = $source.Substring('shared/skills/GLOBAL_CORE/'.Length)
             Add-PlanTarget $plan $repoName $source ('.codex/skills/' + $relative) ([string]$artifact.sha256) $artifactId
             Add-PlanTarget $plan $repoName $source ('.gemini/config/skills/' + $relative) ([string]$artifact.sha256) $artifactId
         }
-        if ($artifactId -eq 'antigravity-gemini-adapter') { Add-PlanTarget $plan $repoName $source '.gemini/GEMINI.md' ([string]$artifact.sha256) $artifactId }
+        if ($artifactId -eq 'antigravity-gemini-adapter' -and -not $artifact.additional_restore_targets) { Add-PlanTarget $plan $repoName $source '.gemini/GEMINI.md' ([string]$artifact.sha256) $artifactId }
     }
     foreach ($artifact in $privateManifest.artifacts) {
         $repoName = $repoLookup[[string]$artifact.canonical_repo]

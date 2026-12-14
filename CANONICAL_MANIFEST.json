@@ -9,8 +9,8 @@
       "artifact": "shared-collaboration-protocol-v3.md",
       "canonical_repo": "a275618631/codex-antigravity-collaboration",
       "canonical_path": "shared/rules/shared-collaboration-protocol-v3.md",
-      "version": "3.4.2",
-      "sha256": "237099681a409f67abf57ee39acc803a0fd068dc7e7159c526111e56ec38d297",
+      "version": "3.4.3",
+      "sha256": "25c50c5b5f2650583bfe930f937a086083cb248e2c91d7e90811f10ab359898d",
       "runtime": "shared",
       "scope": "global",
       "source_of_truth": "canonical_repo",
@@ -279,6 +279,9 @@
       "scope": "global",
       "source_of_truth": "canonical_repo",
       "restore_target": ".gemini/config/GEMINI.md",
+      "additional_restore_targets": [
+        ".gemini/GEMINI.md"
+      ],
       "required": true
     },
     {
@@ -297,12 +300,12 @@
       "artifact": "claude-code-adapter",
       "canonical_repo": "a275618631/codex-antigravity-collaboration",
       "canonical_path": "claude-code/CLAUDE.md",
-      "version": "2.0.0",
-      "sha256": "29649461d1d65f9ed1871fc60e1e08ddf8697421c8ba748f9b425eae4612a70a",
+      "version": "2.1.0",
+      "sha256": "76e290f8d2f8219265b9f5a7bae3c2755095d16c2aee426e44e8fba06684d93f",
       "runtime": "claude-code",
       "scope": "global",
       "source_of_truth": "canonical_repo",
-      "restore_target": "~/.claude/CLAUDE.md",
+      "restore_target": ".claude/CLAUDE.md",
       "required": true
     },
     {
@@ -314,7 +317,9 @@
       "runtime": "claude-code",
       "scope": "global",
       "source_of_truth": "canonical_repo",
-      "restore_target": "~/.claude/settings.json permissions.deny (reference snippet)",
+      "restore_target": ".claude/settings.json",
+      "restore_mode": "manual_reference",
+      "notes": "permissions.deny reference snippet",
       "required": true
     },
     {
@@ -326,8 +331,21 @@
       "runtime": "claude-code",
       "scope": "global",
       "source_of_truth": "canonical_repo",
-      "restore_target": "~/.claude/skills/neo-low-token-mode/SKILL.md",
+      "restore_target": ".claude/skills/neo-low-token-mode/SKILL.md",
       "required": true
+    },
+    {
+      "artifact": "personal-rule:job-screening-low-token",
+      "canonical_repo": "a275618631/codex-antigravity-collaboration",
+      "canonical_path": "personal/rules/job-screening-low-token.md",
+      "version": "1.0.0",
+      "sha256": "d039c894c8a7ab6bcb59e1e06dec0138e19ac7a71fb35044cfda4e8d60a8c384",
+      "runtime": "shared",
+      "scope": "personal",
+      "source_of_truth": "canonical_repo",
+      "restore_target": ".agents/rules/references/job-screening-low-token.md",
+      "notes": "Personal-only job screening policy; never deploy to company hosts.",
+      "required": false
     }
   ]
 }
