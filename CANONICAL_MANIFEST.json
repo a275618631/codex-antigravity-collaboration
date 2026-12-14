@@ -10,7 +10,7 @@
       "canonical_repo": "a275618631/codex-antigravity-collaboration",
       "canonical_path": "shared/rules/shared-collaboration-protocol-v3.md",
       "version": "3.4.2",
-      "sha256": "c5277fa2ef905562145357c9bbed95d5aff694b2d91a9befeb52698289c8d80a",
+      "sha256": "237099681a409f67abf57ee39acc803a0fd068dc7e7159c526111e56ec38d297",
       "runtime": "shared",
       "scope": "global",
       "source_of_truth": "canonical_repo",
