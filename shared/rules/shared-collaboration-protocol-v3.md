@@ -11,14 +11,14 @@
 4. **單一寫入者 (One Active Writer Per Write-Set)**：支援多方唯讀分析與審查，但同一目標檔案集 (write-set) 同一時間僅允許單一 active writer 進行修改。
 5. **嚴格安全與無 Secret 傳遞 (No Secret Transfer)**：禁止在 Prompt、封包、日誌或程式碼中傳遞任何 API Key、Token、Password、Cookie、OAuth Secret、SSH Key 或 `.env`。
 6. **低干預與安全自動化 (Minimal Human Overhead)**：安全可回復操作全自動連續執行，不可逆高風險破壞性行為（刪除、覆寫、強制 Push）保留單一確認閘門。
-7. **預設單一主力模型 (Default Single Strong Agent)**：一般任務預設由當前主力 Agent 直接執行，不進行無謂的角色包裝或前置委派。
-8. **條件式並行 (Parallel Only Clean Workstreams)**：僅在任務可拆為無寫入衝突之獨立工作流時啟用並行 Subagents（預設最多 2 concurrent workers）。
+7. **雙梯隊協同與主力直跑 (Flagship × High-Speed Synergy)**：支援「旗艦推理組（`Sol 6.2`、`Gemini Neon / Carbon`、`Claude Opus 5.5` Medium+）」與「高速執行組（`Luna High`、`Gemini Helium High / Hydrogen`、`Claude Sonnet / Haiku`）」靈活搭配。單一核心工作流預設由當前主力模型直接端到端完成，不進行無謂的角色包裝或強制前置轉包。
+8. **條件式並行與本地分工 (Local Auto-Division & Clean Workstreams)**：當任務可拆為無寫入衝突之獨立子任務、多模組平行檢索、常規批次修改或跨模組重構升級時，由本地主代理自動調度對應原生 Subagents／Orchestrator 分工（Codex 預設最多 2 concurrent workers；Antigravity 依原生 Subagent／Orchestrator 調度）。
 9. **高門禁審查 (High-Risk Review Only)**：僅在涉及安全、權限、認證、資料庫遷移、公共 API 變更或使用者明確要求時調度 Reviewer。
 10. **結構化跨平台交付 (Structured Cross-Runtime Contract)**：跨 Runtime 委派時遵循結構化通訊協定，一般單 Agent 任務無需載入封包規格。
 
 ### 效率與證據補充不變量
 11. **重用最簡與精準讀取 (Reuse & Targeted I/O)**：先確認資料與呼叫路徑，依序優先重用既有實作、標準庫與原生能力，不為假想需求新增抽象或依賴；定錨後對已知獨立檔案在明確範圍內批次讀取必要區段，不足再擴讀，且不得為省回合而跳過人工核准閘門。
-12. **完整證據與獨立驗收 (Evidence Integrity)**：工具輸出採先精簡或切片導航時，必須於安全工作區保留原始去敏紀錄與真實 exit code（管線不得掩蓋失敗）；warnings／skips 僅於工具可觀測時如實記錄（不可觀測標 `UNAVAILABLE`，不得一律寫 `0`）；切片行數僅為起始預算，遇警告、結果矛盾或高風險檢查應擴讀，不可將截斷輸出誤判為操作通過。
+12. **完整證據與彈性深度驗收 (Evidence Integrity & Adaptive Depth)**：工具輸出採先精簡或切片導航時，必須於安全工作區保留原始去敏紀錄與真實 exit code（管線不得掩蓋失敗）；warnings／skips 僅於工具可觀測時如實記錄（不可觀測標 `UNAVAILABLE`，不得一律寫 `0`）；30 行切片僅為起始導航預算，遇警告、結果矛盾、深層根因追蹤或高風險檢查應主動擴讀，不可將截斷輸出誤判為操作通過。同一錯誤假設最多盲試 2 次，但具備新診斷證據與不同假設時，允許旗艦推理模型持續迭代（最多 4~5 輪）排除根因。
 
 ---
 

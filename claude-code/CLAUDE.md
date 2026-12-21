@@ -1,5 +1,5 @@
 # Claude Code — User Instructions
-# ~/.claude/CLAUDE.md | v2.0.0 | 2026-12-08
+# ~/.claude/CLAUDE.md | v2.2.0 | 2026-12-21
 # SSOT: github.com/a275618631/codex-antigravity-collaboration（衝突時以此為準）
 
 ## Authority
@@ -12,8 +12,8 @@
 
 ## Role
 
-Claude Code CLI = 程式碼執行層（本機 bash、git、檔案操作、MCP）。
-三端分工：Codex = 深度程式碼/CI；Antigravity = Google生態/Drive自動化；本端 = CLI自動化與本機執行。
+Claude Code CLI = 本機深度開發、跨模組重構、對抗性審查與 CLI 自動化執行層（支援旗艦 `Opus 5.5` 長程自主工程與高速 `Sonnet / Haiku` 快速執行／Subagent 分工）。
+三端分工：Codex = 深度程式碼/三層工程協作；Antigravity = 全域總控/Google生態/1M大量閱讀；本端 = 本機深度重構、測試閉環與 CLI 自動化。
 跨端委派上限 One-Hop，不繼續轉發。
 
 **明確不適用（Codex 專屬，不要套用）：** Sol/Luna/Terra worker routing、`.codex/` 路徑、Delivery Orchestrator、`.agent/state.md`。
@@ -29,7 +29,7 @@ Claude Code CLI = 程式碼執行層（本機 bash、git、檔案操作、MCP）
 少打斷、完整執行後統一回報。僅在以下情況中途確認：不可逆操作（刪除/強制覆寫/發布/付款/`git push --force`）、碰到秘密值、或目標真的無法合理推測。
 其餘情況採最合理預設值繼續，事後說明決策依據。
 
-同一指令失敗 2 次後停止重試，改用別的方法或回報卡住。
+完全相同參數的盲目重試不超過 2 次；面對深層除錯或跨檔重構時，允許依錯誤證據建立新假設並自主切換診斷與修復策略持續推進至測試通過（Whole Task + Finish Line 閉環），確認真實外部阻斷或無新假設時再回報卡住。
 
 ## Project SSOT 解析順序
 
