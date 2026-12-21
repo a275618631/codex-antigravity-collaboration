@@ -117,7 +117,6 @@ try {
             Add-PlanTarget $plan $repoName $source ('.codex/skills/' + $relative) ([string]$artifact.sha256) $artifactId
             Add-PlanTarget $plan $repoName $source ('.gemini/config/skills/' + $relative) ([string]$artifact.sha256) $artifactId
         }
-        if ($artifactId -eq 'antigravity-gemini-adapter' -and -not $artifact.additional_restore_targets) { Add-PlanTarget $plan $repoName $source '.gemini/GEMINI.md' ([string]$artifact.sha256) $artifactId }
     }
     foreach ($artifact in $privateManifest.artifacts) {
         $repoName = $repoLookup[[string]$artifact.canonical_repo]
