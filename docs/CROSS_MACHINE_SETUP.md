@@ -4,9 +4,9 @@
 
 使用者的日常方式是直接要求本地 Codex／Antigravity Agent 自行更新設定，不強制使用一鍵腳本。沿用 `codex-settings-sync` Skill：
 
-1. 讀取三個 Canonical Repo 的最新正式預設分支、`CANONICAL_MANIFEST.json` 與 Codex 的 `codex/private-skills-manifest.json`；核對 owner、版本、LF SHA-256 與相依性（含 `additional_restore_targets` 雙目標，並略過 `restore_mode: manual_reference`）。**公司端環境必須略過 `scope: personal` 條目（例如私人求職規則）**。不得套用候選 PR。
+1. 讀取三個 Canonical Repo 的最新正式預設分支、`CANONICAL_MANIFEST.json` 與 Codex 的 `codex/private-skills-manifest.json`；核對 owner、版本、LF SHA-256 與相依性（依 `restore_target` 及明確登記的額外目標，並略過 `restore_mode: manual_reference`）。**公司端環境必須略過 `scope: personal` 條目（例如私人求職規則）**。不得套用候選 PR。
 2. 比對最近共同採用基準、最新 Canonical、本地 checkout（含 dirty diff）與實際 Installed Copy。確認授權、保留本機修改及去敏備份，只更新已管理且可安全套用的檔案；不強制 pull、不使用 union、不碰憑證、裝置專屬設定及權限。
-3. 依各平台 loader 投影規則與 Skills，重啟 fresh session 後驗證實際載入與瀏覽器分流：合法 API／結構化資料先取欄位，免登入公開網頁及 localhost 優先 Playwright CLI Headless，需要登入或明確指定 Neo 時才用 BrowserOS neo。維持原有 Local Policy 與安全斷路。
+3. Antigravity 以 `~/.gemini/config/GEMINI.md` 為唯一 active global adapter；若舊 `~/.gemini/GEMINI.md` 已確認為重複副本，備份後移出載入路徑，若有本機獨立修改則先審查合併。依各平台 loader 投影規則與 Skills，重啟 fresh session 後驗證實際載入與瀏覽器分流：合法 API／結構化資料先取欄位，免登入公開網頁及 localhost 優先 Playwright CLI Headless，需要登入或明確指定 Neo 時才用 BrowserOS neo。維持原有 Local Policy 與安全斷路。
 4. 回報實際變更、Hash、載入證據與未驗項；無法驗證標 UNVERIFIED。既有 `apply_all.ps1`／`apply_all.sh` 僅為可選備援，不是日常必經流程。
 
 日常口令：「請依最新正式 Canonical Manifest 和 private-skills-manifest，自行抓取、比對、備份並更新本機 Codex／Antigravity 全域設定及 Skills，依 codex-settings-sync Skill 驗證實際載入；保留本機專屬設定，不強制執行一鍵腳本。」
@@ -19,7 +19,7 @@
 | `codex-settings-sync` | `master` | `dd7522012eec4cc5992cb328bb327148a3ff4dad` |
 | `antigravity-config` | `main` | `9caf9dffeeda1ab077767b2477397af1c64aa325` |
 
-各 Manifest 管理的檔案（含 `additional_restore_targets` 雙目標、跳過 `restore_mode: manual_reference`，以及公司端略過 `scope: personal`）須依遠端預設分支重新驗證 LF SHA-256。本機環境應完成 fresh session 實測後再標記驗收通過。
+各 Manifest 管理的檔案（依明確登記的目標、跳過 `restore_mode: manual_reference`，以及公司端略過 `scope: personal`）須依遠端預設分支重新驗證 LF SHA-256。本機環境應完成 fresh session 實測後再標記驗收通過。
 
 ## 2026-12-07 歷史基準
 
