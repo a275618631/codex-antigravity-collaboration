@@ -174,8 +174,6 @@ try:
             rel = src[len("shared/skills/GLOBAL_CORE/"):]
             add(repo, src, ".codex/skills/" + rel, digest, ident)
             add(repo, src, ".gemini/config/skills/" + rel, digest, ident)
-        if ident == "antigravity-gemini-adapter" and not a.get("additional_restore_targets"):
-            add(repo, src, ".gemini/GEMINI.md", digest, ident)
     for a in private.get("artifacts", []):
         repo = a.get("canonical_repo", "")
         for dst in a.get("targets", []):
