@@ -65,7 +65,7 @@ $manifestSkillArtifacts = @($manifest.artifacts | Where-Object {
 })
 $discoveredSkillPaths = @{}
 foreach ($skill in $skills) {
-    $relative = [IO.Path]::GetRelativePath($repoRoot, $skill.FullName).Replace('\', '/')
+    $relative = $skill.FullName.Substring($repoRoot.TrimEnd('\', '/').Length + 1).Replace('\', '/')
     $discoveredSkillPaths[$relative] = $skill.FullName
 }
 if ($manifestSkillArtifacts.Count -ne $discoveredSkillPaths.Count) {

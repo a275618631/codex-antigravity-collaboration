@@ -46,4 +46,6 @@ Codex 和 Antigravity 都能協助寫程式，但當兩套工具一起處理同�
 - [跨電腦設定與災難復原](docs/CROSS_MACHINE_SETUP.md)：Canonical 基準、跨平台預檢與一鍵套用指令。
 - [Windows 一鍵套用腳本](scripts/apply_all.ps1) · [macOS / Linux 一鍵套用腳本](scripts/apply_all.sh)：可從文件入口直接開啟腳本。
 
+- [Technical Map](docs/TECHNICAL_MAP_20261203.md)：技術堆疊、規劃流程、驗證證據與公開邊界。
+
 MIT License。
