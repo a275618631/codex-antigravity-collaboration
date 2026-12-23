@@ -1,0 +1,4 @@
+round,requests,response_body_bytes,http_200,http_304,http_403,elapsed_ms
+cold,3,14,3,0,0,47.818
+warm_revalidate,3,0,0,3,0,35.765
+changed_new_forbidden,5,12,2,2,1,58.515
