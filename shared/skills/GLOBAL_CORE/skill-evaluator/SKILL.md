@@ -1,6 +1,6 @@
 ---
 name: skill-evaluator
-description: 建立、修改、比較、瘦身或優化 Codex / Claude / Agent Skills 時使用。特別適用於「評估這個 skill 是否更好」、「吸收官方 skill 優點」、「降低 token」、「提高觸發準確率」、「建立測試 prompt」。
+description: 工作後檢討反覆失敗與提出改善候選，或建立、修改、比較、瘦身或優化 Codex / Claude / Agent Skills 時使用。特別適用於「評估這個 skill 是否更好」、「吸收官方 skill 優點」、「降低 token」、「提高觸發準確率」、「建立測試 prompt」。
 ---
 
 # Skill 評估器
@@ -34,3 +34,7 @@ description: 建立、修改、比較、瘦身或優化 Codex / Claude / Agent S
 ## 完成回報
 
 列出：修改的 skill、吸收了哪些優點、未吸收項目與理由、測試/檢查結果（依 `PASS / PARTIAL / FAIL / NOT_RUN` 分級並附持久化證據路徑）、待確認事項。
+
+## 工作後檢討
+
+依 Shared Protocol §5，完成必要任務後，重大失敗、反覆浪費、可重用成功方法或同類錯誤重現時，依 [工作後檢討](references/retrospective.md) 建立候選。一般短任務回傳 no_change。候選使用本次去識別證據，經審查與測試後才可正式採用。

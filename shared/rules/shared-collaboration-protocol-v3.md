@@ -55,3 +55,14 @@ When a user asks for project status or next steps, or an Agent resumes project w
 8. When sharing project status with an external AI, provide only authorized information and traceable source links; include access limitations and unverified claims.
 
 For Codex-specific loading conditions, see the Codex adapter's `AGENTS.md`. For Drive identity, scope, and date governance, apply V3.6 Stable and the existing Project Local Policy / Canonical Override module (95).
+
+## 5. 自主執行與完成條件 (End-to-End Execution)
+
+- **一次定錨**：以使用者目標、實際交付物、驗收證據、授權範圍及必要停止條件作為任務契約。簡單任務直接執行；複雜任務沿用既有工單或計畫記錄，核准後即施工。
+- **持續執行**：主 Agent 對整體成果負責。工具回傳、寄信、委派、初步報告、部分成功及 context compaction 都是中間狀態；只要仍有授權且有助於完成目標的下一步，就自主執行。依賴結果時使用既有同步等待、事件通知或合規排程；收到結果後讀取證據、修復可回復錯誤、接續工作。中途進度使用 progress/checkpoint，避免要求使用者重複授權或充當進度控制器。
+- **核心優先**：先完成使用者可實際使用的核心功能，再以一次有代表性的真實操作驗收。核心故障、安全、權限隔離與資料完整性優先處理；與核心獨立的清查、改善、效能調校及擴充可並行或留在既有後續工單。使用者明確指定的交付物仍必須完成。
+- **驗證與交付**：按風險採最小充分驗證，優先既有測試、工具回讀與實際使用路徑；保留必須的安全、權限與外部寫入查核。外部結果須回讀實際內容、識別與位置。跨 Agent 協作須核對實際結果與必要接手確認，不以已寄出或已派工代表已接受。完成條件達成後才發最終回報。
+- **停止例外**：使用者取消、重大未決選擇、尚未取得必要授權、工具或環境存在無法合規恢復的實質障礙才暫停。先完成其他可獨立工作，保留成果、明列最小待解條件及下一步；有必要時以 BLOCKED 狀態交接。安全與核准邊界依 §1、§3 及專案規則。
+- **技能分工**：共用規範持有上述通用行為；`checklist-validator` 處理交付驗收，`output-contract` 處理回報，`context-pack-builder` 處理接手，`skill-evaluator` 處理有證據的事後改善。按實際需求啟用，避免每個任務串行重複執行所有技能。
+
+設計依據：OpenAI [Harness engineering](https://openai.com/index/harness-engineering/)、[Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)、Anthropic [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)、Google [Antigravity Skills](https://codelabs.developers.google.com/getting-started-with-antigravity-skills)。
