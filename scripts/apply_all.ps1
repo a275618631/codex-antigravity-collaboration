@@ -3,7 +3,8 @@ param(
     [string]$RepoRoot = (Join-Path $HOME '.ai-agent-canonical'),
     [switch]$PlanOnly,
     [switch]$DirectNetwork,
-    [switch]$SkipPersonal
+    [switch]$SkipPersonal,
+    [switch]$ReviewedDrift
 )
 
 $ErrorActionPreference = 'Stop'
@@ -98,7 +99,15 @@ $protectedSkipped = 0
 try {
     foreach ($artifact in $manifest.artifacts) {
         if (-not $repoLookup.ContainsKey([string]$artifact.canonical_repo)) { continue }
-        if ($SkipPersonal -and [string]$artifact.scope -eq 'personal') { continue }
+        if ($SkipPersonal -and [string]$artifact.scope -eq 'personal') {
+            foreach ($personalTarget in @($artifact.restore_target) + @($artifact.additional_restore_targets)) {
+                if ($personalTarget -and (Test-Path -LiteralPath (Join-Path $HomePath ([string]$personalTarget -replace '^~/', '')))) {
+                    Write-Output ('BLOCKED|STALE_PERSONAL_TARGET|' + $personalTarget)
+                    $Failed = $true
+                }
+            }
+            continue
+        }
         if ([string]$artifact.restore_mode -eq 'manual_reference') { $protectedSkipped++; continue }
         $repoName = $repoLookup[[string]$artifact.canonical_repo]
         $source = [string]$artifact.canonical_path
@@ -114,7 +123,6 @@ try {
         }
         if ($source.StartsWith('shared/skills/GLOBAL_CORE/')) {
             $relative = $source.Substring('shared/skills/GLOBAL_CORE/'.Length)
-            Add-PlanTarget $plan $repoName $source ('.codex/skills/' + $relative) ([string]$artifact.sha256) $artifactId
             Add-PlanTarget $plan $repoName $source ('.gemini/config/skills/' + $relative) ([string]$artifact.sha256) $artifactId
         }
     }
@@ -126,6 +134,8 @@ try {
     Write-Output 'RESULT=FAIL; manifest contains an invalid or protected deployment path.'
     exit 1
 }
+
+if ($Failed) { Write-Output 'RESULT=FAIL; resolve existing personal-only targets before company deployment.'; exit 1 }
 
 $dedup = @{}
 foreach ($entry in $plan) {
@@ -150,9 +160,19 @@ foreach ($entry in $plan) {
 }
 
 if ($PlanOnly) {
-    foreach ($item in $verified) { Write-Output ('PLAN|' + $item.Entry.Id + '|' + $item.Entry.Target) }
+    foreach ($item in $verified) {
+        $state = if (-not (Test-Path -LiteralPath $item.Target -PathType Leaf)) { 'MISSING' } elseif ((Get-NormalizedSha256 $item.Target) -eq $item.Entry.Expected) { 'MATCH' } else { 'DRIFT' }
+        Write-Output ('PLAN|' + $item.Entry.Id + '|' + $item.Entry.Target + '|' + $state)
+    }
     Write-Output ('RESULT=PLAN_ONLY|artifacts=' + $verified.Count + '|protected_paths_skipped=' + $protectedSkipped)
     exit 0
+}
+
+$drift = @($verified | Where-Object { (Test-Path -LiteralPath $_.Target -PathType Leaf) -and (Get-NormalizedSha256 $_.Target) -ne $_.Entry.Expected })
+if ($drift.Count -gt 0 -and -not $ReviewedDrift) {
+    $drift | ForEach-Object { Write-Output ('DRIFT|' + $_.Entry.Id + '|' + $_.Entry.Target) }
+    Write-Output 'RESULT=FAIL; review and preserve local changes before using -ReviewedDrift. No settings were deployed.'
+    exit 1
 }
 
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'

@@ -2,7 +2,7 @@
 set -u
 
 usage() {
-  printf '%s\n' 'Usage: apply_all.sh [--repo-root PATH] [--plan-only] [--direct-network] [--skip-personal]'
+  printf '%s\n' 'Usage: apply_all.sh [--repo-root PATH] [--plan-only] [--direct-network] [--skip-personal] [--reviewed-drift]'
 }
 
 HOME_DIR=${HOME:?HOME must be set}
@@ -10,12 +10,14 @@ REPO_ROOT="$HOME_DIR/.ai-agent-canonical"
 PLAN_ONLY=0
 DIRECT_NETWORK=0
 SKIP_PERSONAL=0
+REVIEWED_DRIFT=0
 while (($#)); do
   case "$1" in
     --repo-root) (($# >= 2)) || { usage; exit 2; }; REPO_ROOT=$2; shift 2 ;;
     --plan-only) PLAN_ONLY=1; shift ;;
     --direct-network) DIRECT_NETWORK=1; shift ;;
     --skip-personal) SKIP_PERSONAL=1; shift ;;
+    --reviewed-drift) REVIEWED_DRIFT=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage; exit 2 ;;
   esac
@@ -94,7 +96,7 @@ if ((repo_failed)); then
   exit 1
 fi
 
-python3 - "$HOME_DIR" "$REPO_ROOT" "$PLAN_ONLY" "$SKIP_PERSONAL" <<'PY'
+python3 - "$HOME_DIR" "$REPO_ROOT" "$PLAN_ONLY" "$SKIP_PERSONAL" "$REVIEWED_DRIFT" <<'PY'
 import hashlib
 import json
 import os
@@ -102,7 +104,7 @@ import shutil
 import sys
 from datetime import datetime
 
-home, repo_root, plan_only, skip_personal = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4] == "1"
+home, repo_root, plan_only, skip_personal, reviewed_drift = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4] == "1", sys.argv[5] == "1"
 names = {
     "a275618631/codex-antigravity-collaboration": "codex-antigravity-collaboration",
     "a275618631/codex-settings-sync": "codex-settings-sync",
@@ -159,6 +161,11 @@ try:
         if repo not in names:
             continue
         if skip_personal and a.get("scope") == "personal":
+            for target in [a.get("restore_target"), *(a.get("additional_restore_targets") or [])]:
+                if target and os.path.lexists(os.path.join(home, target.removeprefix("~/"))):
+                    print("BLOCKED|STALE_PERSONAL_TARGET|" + target)
+                    print("RESULT=FAIL|Resolve existing personal-only targets before company deployment.")
+                    sys.exit(1)
             continue
         if a.get("restore_mode") == "manual_reference":
             skipped += 1
@@ -172,7 +179,6 @@ try:
             add(repo, src, extra_dst, digest, ident)
         if src.startswith("shared/skills/GLOBAL_CORE/"):
             rel = src[len("shared/skills/GLOBAL_CORE/"):]
-            add(repo, src, ".codex/skills/" + rel, digest, ident)
             add(repo, src, ".gemini/config/skills/" + rel, digest, ident)
     for a in private.get("artifacts", []):
         repo = a.get("canonical_repo", "")
@@ -198,10 +204,17 @@ try:
         plan.append((item, src, full_dst))
 
     if plan_only:
-        report = ["PLAN|" + item["id"] + "|" + item["target"] for item, _, _ in plan]
+        report = ["PLAN|" + item["id"] + "|" + item["target"] + "|" + ("MISSING" if not os.path.isfile(dst) else "MATCH" if normalized_sha(dst) == item["expected"] else "DRIFT") for item, _, dst in plan]
         report.append("RESULT=PLAN_ONLY|artifacts=" + str(len(plan)) + "|protected_paths_skipped=" + str(skipped))
         print("\n".join(report))
         sys.exit(0)
+
+    drift = [item for item, _, dst in plan if os.path.isfile(dst) and normalized_sha(dst) != item["expected"]]
+    if drift and not reviewed_drift:
+        for item in drift:
+            print("DRIFT|" + item["id"] + "|" + item["target"])
+        print("RESULT=FAIL|Review and preserve local changes before using --reviewed-drift. No settings were deployed.")
+        sys.exit(1)
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     backup = os.path.join(home, ".ai-agent-backups", "ai-sync-" + stamp)

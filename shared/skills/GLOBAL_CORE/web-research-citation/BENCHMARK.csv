@@ -1,0 +1,3 @@
+cache,baseline_fetches,ledger_fetches,plan_ms,correctness
+cold,3,3,0.006,PASS
+warm,3,0,0.008,PASS
